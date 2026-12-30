@@ -1,0 +1,35 @@
+{
+  "id": "inbox",
+  "name": "Inbox",
+  "description": "Send it a photo, a screenshot or a text from your phone. AI works out what it is and puts it where it belongs, with the modules you let it use: an invite becomes a plan, a shopping list becomes groceries.",
+  "version": "1.0.0",
+  "contract": 1,
+  "uses": true,
+  "views": [
+    { "id": "tile", "sizes": ["6x4", "4x4", "6x2", "12x2", "6x6", "12x4"], "min": "3x2", "max": "12x8" },
+    { "id": "page", "sizes": ["full"] }
+  ],
+  "models": [
+    {
+      "id": "reader",
+      "for": "Reads what you send and puts it where it belongs. Three to six questions for each photo or text, and none when nothing comes in.",
+      "size": "large",
+      "needs": ["pictures", "tools"],
+      "suggest": {
+        "anthropic": "claude-sonnet-5-6",
+        "openai": "gpt-6.1-terra",
+        "gemini": "gemini-4-hydrogen",
+        "openrouter": "anthropic/claude-sonnet-5.6"
+      }
+    }
+  ],
+  "addresses": [
+    {
+      "id": "send",
+      "for": "Photos, screenshots and texts from your phone. AI reads each one and acts on it at once, as far as you let it on this page",
+      "takes": ["pictures", "text"],
+      "path": "inbox",
+      "note": "What should happen with what this phone sends? Like: this is my work calendar, keep my plans here the same as what it shows"
+    }
+  ]
+}
