@@ -144,7 +144,7 @@ const PAGE = `
   button, .pick { min-height: 2.4em; padding: .4em 1em; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
   button.main { background: var(--accent); color: var(--on-accent); border-color: transparent; } button:disabled { opacity: .5; cursor: default; }
   .parts { min-height: 0; display: grid; gap: 1.6em; } .wide .parts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .narrow .parts { overflow: auto; align-content: start; } .narrow form { order: -1; }
+  .narrow .parts { overflow: auto; align-content: start; margin: -6px; padding: 6px; } .narrow form { order: -1; }
   form, ul { display: grid; gap: .8em; align-content: start; } .wide ul, .wide form { overflow: auto; padding: 2px; }
   textarea { width: 100%; min-height: 6em; padding: .6em .8em; resize: vertical; } ::placeholder { color: var(--dim); opacity: 1; }
   input { position: absolute; opacity: 0; width: 1px; height: 1px; }
