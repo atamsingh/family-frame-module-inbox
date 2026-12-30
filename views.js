@@ -54,6 +54,8 @@ const TILE = `
   .two { grid-template-columns: 1fr 1fr; }
   .row { min-width: 0; line-height: 1.22; }
   .said { font-weight: 600; text-wrap: balance; }
+  /* Lines that go on to the edge, where lines of the same length would leave a lot of room next to them. */
+  .smaller .said, .said.on { text-wrap: wrap; text-wrap: pretty; }
   .by { color: var(--dim); font-size: max(.72em, var(--least)); }
   .same .said, .busy .said { color: var(--dim); } .failed .said { color: var(--danger); } .step .by { color: var(--accent); font-weight: 600; }
 `;
@@ -80,7 +82,7 @@ export function resize(best, scale, { count, tiny, fits, grow }) {
 function fit(room, rows, em, cols, scale) {
   const coarse = globalThis.matchMedia?.("(pointer: coarse)").matches;
   const tiny = coarse ? 13 : 11, least = Math.max(LEAST * em, tiny), good = Math.max(GOOD * em, least), most = Math.max(MOST * em, good);
-  const box = h("div", { class: "rows" });
+  const box = h("div", { class: `rows${scale < 1 ? " smaller" : ""}` });
   room.style.setProperty("--least", `${coarse ? 11 : 10}px`);
   room.replaceChildren(box);
   const wide = room.clientWidth, high = room.clientHeight;
@@ -98,6 +100,13 @@ function fit(room, rows, em, cols, scale) {
   if (n === 1 && !fits(least)) return;
   const size = largest();
   if (scale !== 1) resize({ rows: n, text: i, size }, scale, { count: rows.length, tiny, fits: (n, i, size) => { put(n, i); return fits(size); }, grow: (i, from, to) => { put(1, i); largest(from, to); } });
+  if (scale >= 1) for (const e of box.querySelectorAll(".said")) e.classList.toggle("on", widest(e) < e.clientWidth * 0.75);
+}
+/** How wide the longest line in `e` is. */
+function widest(e) {
+  const all = document.createRange();
+  all.selectNodeContents(e);
+  return all.getBoundingClientRect().width;
 }
 
 function mountTile(el, frame) {
