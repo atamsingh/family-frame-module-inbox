@@ -86,7 +86,7 @@ It's AI, so it can misread a picture. Look at the wall now and then.
 ![Every size](docs/views.png)
 
 Any size from 3x2 to 12x8. It shows who sent something, when, and what was done or why not, with letters as large as fit. Until everything is
-set up, it says what to do next.
+set up, it says what to do next. **Text size**, under Arrange the wall, makes the letters smaller or larger.
 
 Tap it for the full page: the last 30 things, a place to send something, and **Try again** for one that failed. That's there until your frame
 restarts, or until a newer picture from the same calendar went through.

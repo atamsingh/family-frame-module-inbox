@@ -46,7 +46,8 @@ export function rowsOf({ step, zone, busy, log }) {
 }
 
 const TILE = `
-  button { width: 100%; height: 100%; padding: .45em .8em; border: 0; margin: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; overflow: hidden; display: block; }
+  /* The same room at every text size. */
+  button { --edge: calc(1em / var(--text-scale, 1)); width: 100%; height: 100%; padding: calc(.45 * var(--edge)) calc(.8 * var(--edge)); border: 0; margin: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; overflow: hidden; display: block; }
   button:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; }
   .room { height: 100%; display: grid; align-content: center; }
   .rows { display: grid; gap: .55em 1.4em; align-items: start; }
@@ -61,10 +62,24 @@ const GOOD = 1.15, LEAST = 0.62, MOST = 4.2;
 /** Lets a very long word go on in the next line. */
 const split = (text) => text.replace(/[\p{L}\p{M}]{14,}/gu, (word) => word.replace(/(.{4})(?=.{4})/gu, "$1\u00ad"));
 
-/** Shows the rows as large as they fit: first one in good letters, then more of them, then larger letters. Nothing is cut off. */
-function fit(room, rows, em, cols) {
+/**
+ * Makes what's shown at 100 percent, `best`, smaller or larger. Smaller letters leave room for more rows. Larger ones get fewer,
+ * and when one row by itself doesn't fit either, `grow` makes it as large as it can. `fits(rows, text, size)` tries one.
+ */
+export function resize(best, scale, { count, tiny, fits, grow }) {
+  const size = Math.max(best.size * scale, Math.min(best.size, tiny));
+  for (let text = scale < 1 ? 0 : best.text; text <= best.text; text++)
+    for (let rows = text ? 1 : scale < 1 ? count : best.rows; rows > 0; rows--) if (fits(rows, text, size)) return;
+  grow(best.text, best.size, size);
+}
+
+/**
+ * Shows the rows as large as they fit: first one in good letters, then more of them, then larger letters. Nothing is cut off.
+ * `em` is at 100 percent, and `scale` how large someone wants the letters next to that.
+ */
+function fit(room, rows, em, cols, scale) {
   const coarse = globalThis.matchMedia?.("(pointer: coarse)").matches;
-  const least = Math.max(LEAST * em, coarse ? 13 : 11), good = Math.max(GOOD * em, least), most = Math.max(MOST * em, good);
+  const tiny = coarse ? 13 : 11, least = Math.max(LEAST * em, tiny), good = Math.max(GOOD * em, least), most = Math.max(MOST * em, good);
   const box = h("div", { class: "rows" });
   room.style.setProperty("--least", `${coarse ? 11 : 10}px`);
   room.replaceChildren(box);
@@ -75,12 +90,14 @@ function fit(room, rows, em, cols) {
     box.replaceChildren(...rows.slice(0, n).map((r) => h("div", { class: `row ${r.state}` }, h("div", { class: "said" }, split(r.texts[Math.min(i, r.texts.length - 1)])), h("div", { class: "by" }, split(r.by)))));
   };
   const fits = (size) => { box.style.fontSize = `${size}px`; return box.offsetHeight <= high && [...box.querySelectorAll("div")].every((e) => e.scrollWidth <= e.clientWidth); };
-  const largest = () => { let a = least, b = most; while (b - a > 0.4) { const m = (a + b) / 2; if (fits(m)) a = m; else b = m; } fits(a); };
-  let n = 1;
+  const largest = (a = least, b = most) => { while (b - a > 0.4) { const m = (a + b) / 2; if (fits(m)) a = m; else b = m; } fits(a); return a; };
+  let n = 1, i = 0;
   for (put(n); n < rows.length && (put(n + 1), fits(good)); n++);
   put(n);
-  if (n > 1 || fits(least)) return largest();
-  for (let i = 1; i < rows[0].texts.length; i++) { put(1, i); if (fits(least)) return largest(); }
+  while (n === 1 && !fits(least) && i < rows[0].texts.length - 1) put(1, ++i);
+  if (n === 1 && !fits(least)) return;
+  const size = largest();
+  if (scale !== 1) resize({ rows: n, text: i, size }, scale, { count: rows.length, tiny, fits: (n, i, size) => { put(n, i); return fits(size); }, grow: (i, from, to) => { put(1, i); largest(from, to); } });
 }
 
 function mountTile(el, frame) {
@@ -92,7 +109,8 @@ function mountTile(el, frame) {
     const rows = rowsOf(known), now = JSON.stringify(rows);
     if (now === drawn && !again) return;
     drawn = now;
-    fit(room, rows, parseFloat(getComputedStyle(el).fontSize) || frame.cell * 0.3, frame.cols);
+    const scale = frame.text ?? 1; // a frame from before this doesn't have it
+    fit(room, rows, parseFloat(getComputedStyle(el).fontSize) / scale || frame.cell * 0.3, frame.cols, scale);
   };
   const load = async () => { known = frame.example ? EXAMPLE : await frame.call("now"); draw(); };
   const again = () => draw(true);

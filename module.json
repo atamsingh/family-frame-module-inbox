@@ -2,7 +2,7 @@
   "id": "inbox",
   "name": "Inbox",
   "description": "Send it a photo, a screenshot or a text from your phone. AI works out what it is and puts it where it belongs, with the modules you let it use: an invite becomes a plan, a shopping list becomes groceries.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "contract": 1,
   "uses": true,
   "views": [
