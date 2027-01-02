@@ -51,8 +51,11 @@ First make a key of its own:
 | | |
 |---|---|
 | **Name** | Sam's work calendar |
-| **What should happen** | This is my work calendar. Keep my plans here the same as what it shows. |
+| **What should happen** | This is my work calendar. Keep my events here the same as what it shows. Save them only on this frame. Skip whole-day events and ones marked as free. |
 | **How often it's let through** | Every 4 hours at most. What comes sooner is skipped, and costs nothing |
+
+Without "only on this frame", events go in your Google calendar when the frame has one. If others shouldn't read what your meetings are about, add
+"Call each one Busy." The picture still goes to the AI service, so check that your work allows that.
 
 Then make a shortcut:
 
